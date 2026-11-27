@@ -1,6 +1,6 @@
 # CyberRaces
 
-**Current development version: 0.3.2-alpha.76** · Minecraft **1.20.1** · Forge **47.4.10** · Java **17**
+**Current development version: 0.3.2-alpha.77** · Minecraft **1.20.1** · Forge **47.4.10** · Java **17**
 
 Character creation, racial attributes and abilities, appearance, evolution and shared Cyber Level progression for Fractured Island / CyberSpectra Season 2. Race and class remain independent; CyberClasses owns class rules.
 
@@ -33,31 +33,16 @@ Wild NPC race selection is based on the allowed race pool and biome weighting. N
 
 ## Commands
 
-CyberNpc 0.45.9 adds the unified command hub. The original `/cyberraces` and `/cyberresetall` paths still work.
+The approved operator commands now share `/cadmin`. Old race and level-status commands, the old prefixes, and individual character reset commands are no longer registered. Normal race creation, evolution, and progression are unchanged.
 
 ```mcfunction
-/cyber races race list
-/cyber races race get
-/cyber races race info <race>
-/cyber races race choose <race>
-/cyber races character status
-/cyber races biome status
-/cyber races evolution
-/cyber races level status
+/cadmin races level addxp <player> <amount>
+/cadmin races level setlevel <player> <level>
+/cadmin reset
+/cadmin reset <player>
 ```
 
-Operator examples:
-
-```mcfunction
-/cyber races race set <player> <race>
-/cyber races character reset <player>
-/cyber races level addxp <player> <amount>
-/cyber races level setlevel <player> <level>
-/cyber reset
-/cyber reset <player>
-```
-
-The full reset is a destructive testing tool, clearing character/class/progression data and rearming compatible intro systems. Use only on a backed-up test world. The hub retains the original permission checks.
+The full character reset is destructive: it resets race, appearance, class, advancements, Cyber Level/XP and vanilla XP. It is not a general quest reset. Use a backed-up test world. Race information remains in the CyberQuest journal.
 
 ## Build locally
 

@@ -18,29 +18,10 @@ public final class CyberProgressionCommands {
         CommandDispatcher<CommandSourceStack> dispatcher
     ) {
         dispatcher.register(
-            Commands.literal("cyberraces")
+            Commands.literal("cadmin")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("races")
                 .then(Commands.literal("level")
-                .then(
-                    Commands.literal("status")
-                        .executes(context -> status(
-                            context.getSource(),
-                            context.getSource().getPlayerOrException()
-                        ))
-                        .then(
-                            Commands.argument(
-                                    "player",
-                                    EntityArgument.player()
-                                )
-                                .requires(source -> source.hasPermission(2))
-                                .executes(context -> status(
-                                    context.getSource(),
-                                    EntityArgument.getPlayer(
-                                        context,
-                                        "player"
-                                    )
-                                ))
-                        )
-                )
                 .then(
                     Commands.literal("addxp")
                         .requires(source -> source.hasPermission(2))
@@ -101,7 +82,7 @@ public final class CyberProgressionCommands {
                                 )
                         )
                 )
-                )
+                ))
         );
     }
 

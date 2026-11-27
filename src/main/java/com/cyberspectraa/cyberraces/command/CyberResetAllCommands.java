@@ -17,19 +17,13 @@ public final class CyberResetAllCommands {
     private CyberResetAllCommands() {}
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        // Keep the established testing reset; remove the accidental typo alias.
-        // The canonical command remains admin-only (permission level 2).
-        registerNamed(dispatcher, "cyberresetall");
-    }
-
-    private static void registerNamed(CommandDispatcher<CommandSourceStack> dispatcher,
-                                       String name) {
-        dispatcher.register(Commands.literal(name)
+        dispatcher.register(Commands.literal("cadmin")
             .requires(source -> source.hasPermission(2))
-            .executes(ctx -> reset(ctx.getSource(), ctx.getSource().getPlayerOrException()))
-            .then(Commands.argument("player", EntityArgument.player())
-                .executes(ctx -> reset(ctx.getSource(),
-                    EntityArgument.getPlayer(ctx, "player")))));
+            .then(Commands.literal("reset")
+                .executes(ctx -> reset(ctx.getSource(), ctx.getSource().getPlayerOrException()))
+                .then(Commands.argument("player", EntityArgument.player())
+                    .executes(ctx -> reset(ctx.getSource(),
+                        EntityArgument.getPlayer(ctx, "player"))))));
     }
 
     private static int reset(CommandSourceStack source, ServerPlayer player) {
