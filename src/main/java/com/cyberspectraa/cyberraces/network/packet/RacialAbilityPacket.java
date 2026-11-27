@@ -11,7 +11,6 @@ import com.cyberspectraa.cyberraces.compat.IronSpellsCompat;
 import com.cyberspectraa.cyberraces.race.Race;
 import com.cyberspectraa.cyberraces.race.RaceManager;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.network.NetworkEvent;
 
@@ -48,18 +47,12 @@ public record RacialAbilityPacket(
         }
 
         Race race = RaceManager.getRace(player).orElse(null);
-        if (race == null) {
+        if (race == null || !race.hasActiveAbility()) {
             context.setPacketHandled(true);
             return;
         }
 
         switch (race) {
-            case DRAGONBORN, FAIRY, BIRDFOLK, GOBLIN, DWARF ->
-                player.displayClientMessage(
-                    Component.literal("This race is no longer available to players."),
-                    true
-                );
-
             case DOGFOLK ->
                 DogfolkScentAbility.tryActivate(player);
 
@@ -76,14 +69,7 @@ public record RacialAbilityPacket(
                 NymphNatureGraceAbility.tryActivate(player);
 
             case AASIMAR -> {
-                if (!IronSpellsCompat.isLoaded()) {
-                    player.displayClientMessage(
-                        Component.literal(
-                            "Aasimar Radiance requires Iron's Spells 'n Spellbooks."
-                        ),
-                        true
-                    );
-                } else {
+                if (IronSpellsCompat.isLoaded()) {
                     AasimarRadianceAbility.tryCast(player);
                 }
             }
@@ -91,14 +77,7 @@ public record RacialAbilityPacket(
             case ARACHNID, UNDEAD ->
                 NewRaceAbilities.activate(player);
 
-            default ->
-                player.displayClientMessage(
-                    Component.literal(
-                        race.displayName()
-                            + " does not have an active racial ability yet."
-                    ),
-                    true
-                );
+            default -> { /* Passive-only or retired race: no action. */ }
         }
 
         context.setPacketHandled(true);

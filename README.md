@@ -1,6 +1,6 @@
 # CyberRaces
 
-**Current development version: 0.3.2-alpha.77** · Minecraft **1.20.1** · Forge **47.4.10** · Java **17**
+**Current development version: 0.3.2-alpha.78** · Minecraft **1.20.1** · Forge **47.4.10** · Java **17**
 
 Character creation, racial attributes and abilities, appearance, evolution and shared Cyber Level progression for Fractured Island / CyberSpectra Season 2. Race and class remain independent; CyberClasses owns class rules.
 
@@ -30,6 +30,10 @@ When CyberClasses is installed, earning Cyber XP requires a saved, chosen class.
 In worlds configured for CyberNpc's introduction, race creation leads to the summoning cinematic and Pope welcome. Class registration follows at the Guild Receptionist, rather than preceding the cinematic. Standalone progression remains available without CyberClasses.
 
 Wild NPC race selection is based on the allowed race pool and biome weighting. New natural NPCs use base races only; CyberNpc owns expedition spawning and CyberServer controls world-side progression policy.
+
+## Ability key behaviour (0.3.2-alpha.78)
+
+Pressing the racial ability key (V by default) is silent for races without an active key-triggered ability. No message or ability packet is sent for passive-only, retired or unknown races. Existing active abilities and cooldown feedback are unchanged; acquired Undead still uses its active ability rather than its ancestry's key behaviour. Legacy Aasimar without Iron's Spells is also silent. Passive racial effects remain unchanged.
 
 ## Commands
 

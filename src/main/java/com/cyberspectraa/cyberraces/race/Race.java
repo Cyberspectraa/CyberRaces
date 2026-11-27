@@ -106,6 +106,14 @@ public enum Race {
                 || this == GOBLIN || this == DWARF;
     }
 
+    /** True only for races with an implemented key-triggered action. */
+    public boolean hasActiveAbility() {
+        return switch (this) {
+            case DOGFOLK, FOXFOLK, ORC, TIEFLING, NYMPH, AASIMAR, ARACHNID, UNDEAD -> true;
+            default -> false;
+        };
+    }
+
     /** Ordinary first-character selection, also validated on the server. */
     public boolean selectableAtCreation() {
         return !retiredForPlayers()

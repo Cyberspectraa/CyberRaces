@@ -7,7 +7,7 @@ import com.cyberspectraa.cyberraces.race.Race;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.network.chat.Component;
+import com.cyberspectraa.cyberraces.compat.IronSpellsCompat;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.client.event.RenderPlayerEvent;
@@ -57,9 +57,10 @@ public final class ClientForgeEvents {
             releaseArachnidHold();
         }
 
-        Race race =
-            ClientCharacterState.resolve(minecraft.player.getUUID())
-                .map(ClientCharacterState.VisualCharacter::race)
+        var character = ClientCharacterState.resolve(minecraft.player.getUUID());
+        Race race = character.map(ClientCharacterState.VisualCharacter::race).orElse(null);
+        // The synchronized race is ancestry; acquired Undead overrides V-key actions.
+        Race abilityRace = character.map(visual -> visual.undead() ? Race.UNDEAD : visual.race())
                 .orElse(null);
 
         LocalPlayer player = minecraft.player;
@@ -104,26 +105,10 @@ public final class ClientForgeEvents {
         if (racialAbility == null) return;
 
         while (racialAbility.consumeClick()) {
-            if (race == null) {
-                minecraft.player.displayClientMessage(
-                    Component.literal(
-                        "Choose a race before using a racial ability."
-                    ),
-                    true
-                );
-                continue;
-            }
-
-            // Slimes now bounce naturally; V is no longer an ability.
-            if (race == Race.SLIME) continue;
-
-            if (race.retiredForPlayers()) {
-                minecraft.player.displayClientMessage(
-                    Component.literal("This race has been retired for players."),
-                    true
-                );
-                continue;
-            }
+            // Consume the click, but do not send a packet or show a message
+            // for passive-only, retired, unknown or unavailable abilities.
+            if (abilityRace == null || !abilityRace.hasActiveAbility()
+                    || (abilityRace == Race.AASIMAR && !IronSpellsCompat.isLoaded())) continue;
 
             CyberRacesNetwork.sendToServer(new RacialAbilityPacket(false));
         }
