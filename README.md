@@ -1,6 +1,6 @@
 # CyberRaces
 
-**Current development version: 0.3.2-alpha.78** · Minecraft **1.20.1** · Forge **47.4.10** · Java **17**
+**Current development version: 0.3.2-alpha.79** · Minecraft **1.20.1** · Forge **47.4.10** · Java **17**
 
 Character creation, racial attributes and abilities, appearance, evolution and shared Cyber Level progression for Fractured Island / CyberSpectra Season 2. Race and class remain independent; CyberClasses owns class rules.
 
@@ -34,6 +34,10 @@ Wild NPC race selection is based on the allowed race pool and biome weighting. N
 ## Ability key behaviour (0.3.2-alpha.78)
 
 Pressing the racial ability key (V by default) is silent for races without an active key-triggered ability. No message or ability packet is sent for passive-only, retired or unknown races. Existing active abilities and cooldown feedback are unchanged; acquired Undead still uses its active ability rather than its ancestry's key behaviour. Legacy Aasimar without Iron's Spells is also silent. Passive racial effects remain unchanged.
+
+## Undead ancestry stats (0.3.2-alpha.79)
+
+Acquired Undead retains the original race's health, scale, movement, natural armour, knockback, luck, magic attributes, fire damage multiplier and earned evolution stat modifiers. Ancestral passives (including biome attunement, jump/fall mechanics and XP bonuses) remain active. Undead keeps its condition-specific immunity, sunlight behaviour and sole V-key ability. The generic Undead stat profile is not added on top of ancestry; it remains the fallback for legacy characters with Undead as their saved base race. Original active abilities cannot be triggered while infected. Existing evolution choice restrictions and saved identities are unchanged. Previously infected players receive the corrected attributes on login; cure still restores the living condition. Wild NPC zombie race attributes already use their original race and remain unchanged.
 
 ## Commands
 

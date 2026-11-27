@@ -36,7 +36,7 @@ public final class RaceManager {
                 .getBoolean(UNDEAD_AFFLICTION_KEY);
     }
 
-    /** Effective race for attributes, V-key abilities, HUD and sync. */
+    /** Effective condition for V-key abilities and Undead-specific behaviour. */
     public static Optional<Race> getRace(ServerPlayer player) {
         Optional<Race> base = getBaseRace(player);
         return isAcquiredUndead(player) ? Optional.of(Race.UNDEAD) : base;
@@ -74,9 +74,8 @@ public final class RaceManager {
         return getRace(player).isPresent();
     }
 
-    public static Optional<RaceEvolution> getEvolution(
-        ServerPlayer player
-    ) {
+    /** The permanent race and earned evolution still own numerical stats. */
+    public static Optional<RaceEvolution> getStatEvolution(ServerPlayer player) {
         if (player == null) return Optional.empty();
         CompoundTag root = player.getPersistentData().getCompound(ROOT_KEY);
 
@@ -101,8 +100,13 @@ public final class RaceManager {
         }
 
         if (changed) player.getPersistentData().put(ROOT_KEY, root);
-        // Acquired Undead temporarily suppresses base-race evolution perks.
-        return isAcquiredUndead(player) ? Optional.empty() : Optional.of(evolution);
+        return Optional.of(evolution);
+    }
+
+    /** Preserve existing evolution visibility/eligibility semantics during infection. */
+    public static Optional<RaceEvolution> getEvolution(ServerPlayer player) {
+        Optional<RaceEvolution> evolution = getStatEvolution(player);
+        return isAcquiredUndead(player) ? Optional.empty() : evolution;
     }
 
     public static String getEffectiveDisplayName(
@@ -228,7 +232,7 @@ public final class RaceManager {
     public static double effectiveFireDamageMultiplier(
         ServerPlayer player
     ) {
-        Race race = getRace(player).orElse(null);
+        Race race = getBaseRace(player).orElse(null);
 
         if (race == null) {
             return 1.0D;
@@ -236,7 +240,7 @@ public final class RaceManager {
 
         double multiplier = race.fireDamageMultiplier();
 
-        RaceEvolution evolution = getEvolution(player).orElse(null);
+        RaceEvolution evolution = getStatEvolution(player).orElse(null);
         if (evolution != null) {
             multiplier *= evolution.stats().fireDamageMultiplier();
         }
@@ -269,12 +273,12 @@ public final class RaceManager {
     }
 
     public static void reapply(ServerPlayer player) {
-        getRace(player).ifPresentOrElse(
+        getBaseRace(player).ifPresentOrElse(
             race -> {
                 RaceAttributeApplier.apply(
                     player,
                     race,
-                    getEvolution(player).orElse(null)
+                    getStatEvolution(player).orElse(null)
                 );
                 // Clean up only legacy CyberRaces-tagged innate wings.
                 FairyWingCompat.removeRacialWings(player);

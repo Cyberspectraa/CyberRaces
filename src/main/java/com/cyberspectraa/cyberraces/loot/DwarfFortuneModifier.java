@@ -42,7 +42,7 @@ public final class DwarfFortuneModifier extends LootModifier {
             ObjectArrayList<ItemStack> generatedLoot, LootContext context) {
         Entity source = context.getParamOrNull(LootContextParams.THIS_ENTITY);
         if (!(source instanceof ServerPlayer player)
-                || RaceManager.getRace(player).orElse(null) != Race.DWARF) {
+                || RaceManager.getBaseRace(player).orElse(null) != Race.DWARF) {
             return generatedLoot;
         }
         BlockState state = context.getParamOrNull(LootContextParams.BLOCK_STATE);

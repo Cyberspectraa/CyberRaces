@@ -53,6 +53,7 @@ public final class RacialPassiveEvents {
         }
 
         Race race = RaceManager.getRace(player).orElse(null);
+        Race ancestry = RaceManager.getBaseRace(player).orElse(null);
 
         updateFoxSneakSpeed(player);
         BiomeAttunementService.tickPlayer(player);
@@ -60,7 +61,7 @@ public final class RacialPassiveEvents {
         // Like a ladder: climb when against a wall and not crouching.
         // When sneaking, remain at the same height, with no gravity.
         // The nearby-block check retains contact after releasing W.
-        boolean arachnidOnWall = race == Race.ARACHNID
+        boolean arachnidOnWall = ancestry == Race.ARACHNID
                 && (player.horizontalCollision
                     || (player.isShiftKeyDown() && player.level()
                         .getBlockCollisions(player, player.getBoundingBox()
@@ -93,14 +94,14 @@ public final class RacialPassiveEvents {
         }
 
         // Nymphs recover gradually in natural water or rainfall.
-        if (race == Race.NYMPH && player.tickCount % 100 == 0
+        if (ancestry == Race.NYMPH && player.tickCount % 100 == 0
                 && player.isInWaterRainOrBubble()
                 && player.getHealth() < player.getMaxHealth()) {
             player.heal(1.0F);
         }
 
         // The undead ignore poison and hunger debuffs, but still need to
-        // eat normally; hunger consumption is already tuned by Race.
+        // eat normally; their original racial endurance remains.
         if (race == Race.UNDEAD && player.tickCount % 20 == 0) {
             player.removeEffect(net.minecraft.world.effect.MobEffects.POISON);
             player.removeEffect(net.minecraft.world.effect.MobEffects.HUNGER);
@@ -161,7 +162,7 @@ public final class RacialPassiveEvents {
         LivingEntity entity = event.getEntity();
 
         if (!(entity instanceof ServerPlayer player)
-            || RaceManager.getRace(player).orElse(null) != Race.CATFOLK
+            || RaceManager.getBaseRace(player).orElse(null) != Race.CATFOLK
             || player.isInWaterOrBubble()
             || player.isSwimming()) {
             return;
@@ -179,7 +180,7 @@ public final class RacialPassiveEvents {
     @SubscribeEvent
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
-            || RaceManager.getRace(player).orElse(null) != Race.DWARF) {
+            || RaceManager.getBaseRace(player).orElse(null) != Race.DWARF) {
             return;
         }
 
@@ -192,7 +193,7 @@ public final class RacialPassiveEvents {
     @SubscribeEvent
     public static void onArrowLoose(ArrowLooseEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
-            || RaceManager.getRace(player).orElse(null) != Race.ELF) {
+            || RaceManager.getBaseRace(player).orElse(null) != Race.ELF) {
             return;
         }
 
@@ -208,7 +209,7 @@ public final class RacialPassiveEvents {
     public static void onXpChange(PlayerXpEvent.XpChange event) {
         if (!(event.getEntity() instanceof ServerPlayer player)
             || event.getAmount() <= 0
-            || RaceManager.getRace(player).orElse(null) != Race.HUMAN) {
+            || RaceManager.getBaseRace(player).orElse(null) != Race.HUMAN) {
             return;
         }
 
@@ -287,7 +288,7 @@ public final class RacialPassiveEvents {
         }
 
         boolean shouldHaveBoost =
-            RaceManager.getRace(player).orElse(null) == Race.FOXFOLK
+            RaceManager.getBaseRace(player).orElse(null) == Race.FOXFOLK
                 && player.isShiftKeyDown()
                 && !player.isPassenger();
 
@@ -310,7 +311,7 @@ public final class RacialPassiveEvents {
 
     private static Optional<Race> resolveRace(LivingEntity entity) {
         if (entity instanceof ServerPlayer player) {
-            return RaceManager.getRace(player);
+            return RaceManager.getBaseRace(player);
         }
 
         if (CyberNpcRaceManager.isWildCyberNpc(entity)) {

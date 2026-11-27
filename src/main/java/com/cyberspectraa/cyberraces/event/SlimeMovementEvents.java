@@ -28,7 +28,7 @@ public final class SlimeMovementEvents {
     private SlimeMovementEvents() {}
 
     private static boolean isSlime(ServerPlayer player) {
-        return RaceManager.getRace(player).orElse(null) == Race.SLIME;
+        return RaceManager.getBaseRace(player).orElse(null) == Race.SLIME;
     }
 
     @SubscribeEvent

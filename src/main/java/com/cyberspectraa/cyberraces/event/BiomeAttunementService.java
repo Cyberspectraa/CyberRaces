@@ -108,8 +108,8 @@ public final class BiomeAttunementService {
 
     public static void tickPlayer(ServerPlayer player) {
         if (player == null) return;
-        Race race = RaceManager.getRace(player).orElse(null);
-        RaceEvolution evolution = RaceManager.getEvolution(player).orElse(null);
+        Race race = RaceManager.getBaseRace(player).orElse(null);
+        RaceEvolution evolution = RaceManager.getStatEvolution(player).orElse(null);
         tick(player, race, evolution);
     }
 
@@ -289,9 +289,9 @@ public final class BiomeAttunementService {
     }
 
     public static Component status(ServerPlayer player) {
-        Race race = RaceManager.getRace(player).orElse(null);
+        Race race = RaceManager.getBaseRace(player).orElse(null);
         if (race == null) return Component.literal("No race selected.");
-        RaceEvolution evolution = RaceManager.getEvolution(player).orElse(null);
+        RaceEvolution evolution = RaceManager.getStatEvolution(player).orElse(null);
         Home home = home(race, evolution);
         State state = STATES.get(player.getUUID());
         int left = state == null || !state.active
