@@ -679,7 +679,7 @@ public final class CharacterCreatorScreen extends Screen {
             };
             case FAIRY -> new String[] {
                 "14 health; tiny, quick and good with mana.",
-                "V: Toggle Hover. Natural wings with Icarus."
+                "Retired race."
             };
             case NYMPH -> new String[] {
                 "18 health; good mana, but less sturdy.",

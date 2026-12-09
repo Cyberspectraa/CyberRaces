@@ -23,7 +23,7 @@ public enum RaceEvolution {
         "A larger, stronger goblin with extra health and armour.",
         Race.GOBLIN, stats(4, 1.01, 1, 1, 1, 0.06, 1, 0, 1.08, 1)),
     SKYBORN("skyborn", "Winged Dragonborn",
-        "Grow dragon wings for flight when Icarus and Curios are installed.",
+        "Retired evolution; unavailable to players.",
         Race.DRAGONBORN, stats(2, 1.04, 1.03, 1.03, 1.05, 0.03, 0.5, 0, 1.01, 1));
 
     public static final int REQUIRED_LEVEL = 30;

@@ -3,7 +3,6 @@ package com.cyberspectraa.cyberraces.command;
 import com.cyberspectraa.cyberraces.character.CharacterAppearance;
 import com.cyberspectraa.cyberraces.event.BiomeAttunementService;
 import com.cyberspectraa.cyberraces.character.CharacterManager;
-import com.cyberspectraa.cyberraces.compat.IcarusCompat;
 import com.cyberspectraa.cyberraces.compat.IronSpellsCompat;
 import com.cyberspectraa.cyberraces.race.Race;
 import com.cyberspectraa.cyberraces.race.RaceEvolution;
@@ -202,13 +201,13 @@ public final class CyberRaceCommands {
             case GOBLIN -> "+0.5 Luck; V activates Treasure Instinct";
             case TIEFLING -> "50% less fire damage; V activates Infernal Surge";
             case DRAGONBORN -> "V: Level 10 Fire Breath, no mana, 18s cooldown";
-            case FAIRY -> "Icarus wings; V toggles 3-4 block Hover";
+            case FAIRY -> "Retired race";
             case NYMPH -> "+20% mana, +15% mana regen; V activates Nature's Grace";
             case CATFOLK -> "12% higher jump and 60% less fall damage";
             case DOGFOLK -> "35% less sprint exhaustion; V activates Hunter's Nose";
             case FOXFOLK -> "+20% crouch speed; V activates Quickstep";
             case AASIMAR -> "celestial spell resistance; V casts no-mana Radiant Bolt";
-            case BIRDFOLK -> "Icarus feathered wings, 65% less fall damage; V activates Wing Burst";
+            case BIRDFOLK -> "Retired race";
             case SLIME -> "gel body, no fall damage, natural bouncing and slime droplets";
             case ARACHNID -> "automatic spider wall climbing; V fires a cobweb projectile";
             case UNDEAD -> "poison and hunger immunity; V activates Grave Resilience";
@@ -389,10 +388,6 @@ public final class CyberRaceCommands {
     private static int compat(CommandSourceStack source) {
         source.sendSuccess(
             () -> Component.literal("Iron's Spells: " + (IronSpellsCompat.isLoaded() ? "loaded" : "not loaded")),
-            false
-        );
-        source.sendSuccess(
-            () -> Component.literal("Icarus: " + (IcarusCompat.isLoaded() ? "loaded" : "not loaded")),
             false
         );
         return 1;

@@ -1,7 +1,5 @@
 package com.cyberspectraa.cyberraces.race;
 
-import com.cyberspectraa.cyberraces.compat.FairyWingCompat;
-import com.cyberspectraa.cyberraces.compat.NaturalWingCompat;
 import com.cyberspectraa.cyberraces.character.CharacterSyncService;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerPlayer;
@@ -126,12 +124,6 @@ public final class RaceManager {
     }
 
     public static void setRace(ServerPlayer player, Race race) {
-        Race previousRace = getRace(player).orElse(null);
-
-        if (previousRace == Race.FAIRY && race != Race.FAIRY) {
-            FairyWingCompat.removeRacialWings(player);
-        }
-
         CompoundTag persistent = player.getPersistentData();
         CompoundTag root = persistent.contains(ROOT_KEY)
             ? persistent.getCompound(ROOT_KEY)
@@ -147,11 +139,6 @@ public final class RaceManager {
         persistent.put(ROOT_KEY, root);
 
         RaceAttributeApplier.apply(player, race, null);
-
-        // Never grant innate flight equipment. Normal earned Icarus wings
-        // are not tagged and are left untouched.
-        FairyWingCompat.removeRacialWings(player);
-        NaturalWingCompat.removeNaturalWings(player);
     }
 
     public static boolean setEvolution(
@@ -249,8 +236,6 @@ public final class RaceManager {
     }
 
     public static void clearRace(ServerPlayer player) {
-        FairyWingCompat.removeRacialWings(player);
-        NaturalWingCompat.removeNaturalWings(player);
 
         CompoundTag persistent = player.getPersistentData();
         if (persistent.contains(ROOT_KEY)) {
@@ -280,13 +265,8 @@ public final class RaceManager {
                     race,
                     getStatEvolution(player).orElse(null)
                 );
-                // Clean up only legacy CyberRaces-tagged innate wings.
-                FairyWingCompat.removeRacialWings(player);
-                NaturalWingCompat.removeNaturalWings(player);
             },
             () -> {
-                FairyWingCompat.removeRacialWings(player);
-                NaturalWingCompat.removeNaturalWings(player);
                 RaceAttributeApplier.clear(player);
             }
         );

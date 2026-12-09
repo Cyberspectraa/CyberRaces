@@ -65,8 +65,7 @@ public final class FairyHoverPhysics {
 
         BlockHitResult ground = findGround(player);
         if (ground == null) {
-            // Real cliffs and long falls remain real falls. Icarus is still
-            // the Fairy's long-distance flight option.
+            // Real cliffs and long falls remain real falls.
             return false;
         }
 

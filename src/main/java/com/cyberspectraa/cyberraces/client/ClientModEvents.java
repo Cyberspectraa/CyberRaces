@@ -1,9 +1,7 @@
 package com.cyberspectraa.cyberraces.client;
 
 import com.cyberspectraa.cyberraces.CyberRaces;
-import dev.cammiescorner.icarus.api.client.IcarusAPIClient;
 import net.minecraft.client.model.HumanoidModel;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
 import net.minecraftforge.api.distmarker.Dist;
@@ -13,23 +11,10 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.registries.ForgeRegistries;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 
 @Mod.EventBusSubscriber(modid = CyberRaces.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ClientModEvents {
     private ClientModEvents() {
-    }
-
-    @SubscribeEvent
-    public static void onClientSetup(FMLClientSetupEvent event) {
-        event.enqueueWork(() ->
-            // CyberRaces renders all Icarus wings on players so they inherit
-            // the animated FA+Player torso transform. Keep Icarus's normal
-            // renderer for any non-player living entities.
-            IcarusAPIClient.addRenderPredicate(
-                entity -> !(entity instanceof AbstractClientPlayer)
-            )
-        );
     }
 
     @SubscribeEvent
@@ -74,7 +59,6 @@ public final class ClientModEvents {
                     event.getEntityModels().bakeLayer(BeastfolkModels.FOX)
                 ));
 
-                renderer.addLayer(new IcarusPlayerWingLayer<>(renderer, event.getEntityModels()));
             } catch (Exception exception) {
                 CyberRaces.LOGGER.warn("Could not attach CyberRaces player layers to skin {}", skin, exception);
             }
@@ -140,18 +124,6 @@ public final class ClientModEvents {
                     BeastfolkModels.FOX
                 )
             ));
-
-            /*
-             * This also lets converted Fairy NPCs keep their racial wings.
-             * IcarusPlayerWingLayer already resolves non-player Fairy races
-             * through ClientCharacterState.
-             */
-            renderer.addLayer(
-                new IcarusPlayerWingLayer(
-                    renderer,
-                    event.getEntityModels()
-                )
-            );
 
             CyberRaces.LOGGER.info(
                 "Attached CyberRaces visuals to CyberNpc {} renderer",

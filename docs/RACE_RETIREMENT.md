@@ -42,3 +42,5 @@ Test a fresh character, verify the offered races, try the V-key, and check
 that no innate wings arrive. Back up any test world before installing.
 Future plans: audit and remove Ice and Fire integration, then implement the
 admin-only Island Rift and main-seven escort/departure logic in CyberNpc.
+
+As of 0.3.2-alpha.80, CyberRaces no longer integrates with Icarus or Curios; the earlier tagged-wing cleanup described above applied to older builds only. Back up test worlds before removing external item mods.

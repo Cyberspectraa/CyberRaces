@@ -13,7 +13,7 @@ Character creation, racial attributes and abilities, appearance, evolution and s
 | Acquired condition | Undead (Zombification) |
 | Not available as new choices | Dragonborn, Fairy, Birdfolk, Halfling, Aasimar |
 
-The old registry IDs remain for save compatibility. Dragonborn, Fairy and Birdfolk no longer naturally spawn as new Wild NPCs. Player Goblin/Dwarf selection and retired racial flight/active abilities are disabled. Existing player-earned Icarus wings are not removed by the cleanup of race-granted wings.
+The old registry IDs remain for save compatibility. Dragonborn, Fairy and Birdfolk no longer naturally spawn as new Wild NPCs. Player Goblin/Dwarf selection and retired racial flight/active abilities are disabled. CyberRaces no longer requires or integrates with Icarus or Curios. Other mods may still require them independently.
 
 The character creator provides preview and supported cosmetic adjustments. Catfolk use the adapted Figura ears and segmented tail; Slime uses its race-specific skin treatment. Supported beastfolk appearances and racial passives remain distinct from class equipment.
 
