@@ -102,14 +102,18 @@ public enum Race {
      * data can still be read and Goblin/Dwarf remain available to wild NPCs.
      */
     public boolean retiredForPlayers() {
-        return this == DRAGONBORN || this == FAIRY || this == BIRDFOLK
-                || this == GOBLIN || this == DWARF;
+        return retiredWingedRace() || this == GOBLIN || this == DWARF;
+    }
+
+    /** Former Icarus wing users are retired from all new gameplay selection. */
+    public boolean retiredWingedRace() {
+        return this == DRAGONBORN || this == FAIRY || this == BIRDFOLK || this == AASIMAR;
     }
 
     /** True only for races with an implemented key-triggered action. */
     public boolean hasActiveAbility() {
         return switch (this) {
-            case DOGFOLK, FOXFOLK, ORC, TIEFLING, NYMPH, AASIMAR, ARACHNID, UNDEAD -> true;
+            case DOGFOLK, FOXFOLK, ORC, TIEFLING, NYMPH, ARACHNID, UNDEAD -> true;
             default -> false;
         };
     }

@@ -44,3 +44,6 @@ Future plans: audit and remove Ice and Fire integration, then implement the
 admin-only Island Rift and main-seven escort/departure logic in CyberNpc.
 
 As of 0.3.2-alpha.80, CyberRaces no longer integrates with Icarus or Curios; the earlier tagged-wing cleanup described above applied to older builds only. Back up test worlds before removing external item mods.
+
+## alpha.81
+Former Icarus wing users Fairy, Birdfolk, Dragonborn (including Skyborn), and Aasimar are retired. Natural biome pools now explicitly replace them, and a final filter prevents accidental reintroduction. Existing wild NPCs of these races are reassigned on load to permitted habitat races while retaining identity, inventory, class and level. Existing player ancestry IDs remain readable; new selection and administrative assignment are blocked and retired active abilities do not run. Goblin and Dwarf remain available to wild NPCs. No Icarus or Curios integration is reintroduced.

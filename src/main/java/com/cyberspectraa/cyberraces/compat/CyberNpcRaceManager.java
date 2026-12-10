@@ -169,10 +169,10 @@ public final class CyberNpcRaceManager {
         }
 
         Race race = getRace(entity).orElse(null);
-        // Legacy migration: formerly, Undead could spawn as a Wild NPC.
-        // Reassign these residents to a randomly selected permitted base race without
-        // touching their identity, class, inventory or Cyber Level.
-        if (race == Race.UNDEAD) {
+        // Retire former winged races and old Undead wild assignments without
+        // touching NPC identity, class, inventory or Cyber Level.
+        boolean migrated = race != null && (race == Race.UNDEAD || race.retiredWingedRace());
+        if (migrated) {
             race = randomRace(entity);
             CompoundTag persistent = entity.getPersistentData();
             CompoundTag root = persistent.getCompound(ROOT_KEY);
@@ -210,7 +210,7 @@ public final class CyberNpcRaceManager {
                 race,
                 null
             );
-            return created;
+            return created || migrated;
         }
 
         /*
@@ -237,7 +237,7 @@ public final class CyberNpcRaceManager {
             race,
             null
         );
-        return created;
+        return created || migrated;
     }
 
     public static void reapply(LivingEntity entity) {
@@ -407,7 +407,10 @@ public final class CyberNpcRaceManager {
             Race[] races = Race.wildNpcChoices();
             return races[entity.getRandom().nextInt(races.length)];
         }
-        Race[] habitat = habitatRaces(entity);
+        Race[] habitat = java.util.Arrays.stream(habitatRaces(entity))
+                .filter(r -> !r.retiredWingedRace() && r != Race.UNDEAD)
+                .toArray(Race[]::new);
+        if (habitat.length == 0) habitat = Race.wildNpcChoices();
         net.minecraft.util.RandomSource random = entity.getRandom();
         if (entity.getPersistentData().hasUUID(NATURAL_PACK_TAG)) {
             java.util.UUID pack = entity.getPersistentData().getUUID(NATURAL_PACK_TAG);
@@ -429,15 +432,15 @@ public final class CyberNpcRaceManager {
             .unwrapKey().map(key -> key.location().getPath()).orElse("");
         if (entity.level().dimension() == net.minecraft.world.level.Level.NETHER) {
             if (matches(biome, "basalt", "delta")) {
-                return new Race[] {Race.DRAGONBORN, Race.DRAGONBORN,
+                return new Race[] {Race.DWARF, Race.TIEFLING,
                     Race.DWARF, Race.TIEFLING, Race.TIEFLING, Race.SLIME};
             }
             if (matches(biome, "warped", "crimson", "forest")) {
                 return new Race[] {Race.TIEFLING, Race.TIEFLING,
-                    Race.TIEFLING, Race.DRAGONBORN, Race.GOBLIN, Race.SLIME};
+                    Race.TIEFLING, Race.SLIME, Race.GOBLIN, Race.SLIME};
             }
             return new Race[] {Race.TIEFLING, Race.TIEFLING,
-                Race.TIEFLING, Race.DRAGONBORN, Race.DRAGONBORN, Race.GOBLIN};
+                Race.TIEFLING, Race.DWARF, Race.SLIME, Race.GOBLIN};
         }
         // Subterranean groups are explorers, not a random surface village.
         if (entity.getY() < 40 || matches(biome, "deep_dark",
@@ -451,16 +454,16 @@ public final class CyberNpcRaceManager {
         }
         if (matches(biome, "jungle", "rainforest", "bamboo")) {
             return new Race[] {Race.CATFOLK, Race.CATFOLK,
-                Race.CATFOLK, Race.ARACHNID, Race.NYMPH, Race.FAIRY};
+                Race.CATFOLK, Race.ARACHNID, Race.NYMPH, Race.ELF};
         }
         if (matches(biome, "river", "beach", "ocean", "coast", "shore")) {
             return new Race[] {Race.NYMPH, Race.NYMPH, Race.HUMAN,
-                Race.SLIME, Race.HALFLING, Race.BIRDFOLK};
+                Race.SLIME, Race.HALFLING, Race.HUMAN};
         }
         if (matches(biome, "snow", "frozen", "ice", "tundra",
                 "glacier", "cold")) {
             return new Race[] {Race.DOGFOLK, Race.DOGFOLK,
-                Race.FOXFOLK, Race.DWARF, Race.DRAGONBORN, Race.BIRDFOLK};
+                Race.FOXFOLK, Race.DWARF, Race.DWARF, Race.FOXFOLK};
         }
         if (matches(biome, "taiga", "spruce", "pine")) {
             return new Race[] {Race.DOGFOLK, Race.DOGFOLK,
@@ -469,29 +472,29 @@ public final class CyberNpcRaceManager {
         if (matches(biome, "peak", "mountain", "highland", "slope",
                 "windswept", "stony") || entity.getY() > 132) {
             return new Race[] {Race.DWARF, Race.DWARF,
-                Race.DRAGONBORN, Race.DRAGONBORN, Race.BIRDFOLK, Race.BIRDFOLK};
+                Race.DWARF, Race.DWARF, Race.DOGFOLK, Race.HUMAN};
         }
         if (matches(biome, "badlands", "mesa", "desert")) {
             return new Race[] {Race.ORC, Race.ORC, Race.GOBLIN,
-                Race.DRAGONBORN, Race.TIEFLING, Race.HUMAN};
+                Race.GOBLIN, Race.TIEFLING, Race.HUMAN};
         }
         if (matches(biome, "savanna", "steppe", "grassland")) {
             return new Race[] {Race.ORC, Race.ORC, Race.ORC,
                 Race.GOBLIN, Race.HUMAN, Race.CATFOLK};
         }
         if (matches(biome, "flower", "meadow", "cherry", "blossom")) {
-            return new Race[] {Race.FAIRY, Race.FAIRY, Race.NYMPH,
-                Race.HALFLING, Race.ELF, Race.AASIMAR};
+            return new Race[] {Race.ELF, Race.NYMPH, Race.NYMPH,
+                Race.HALFLING, Race.ELF, Race.HUMAN};
         }
         if (matches(biome, "forest", "grove", "woods", "woodland",
                 "pale_garden")) {
-            return new Race[] {Race.ELF, Race.ELF, Race.FAIRY,
+            return new Race[] {Race.ELF, Race.ELF, Race.NYMPH,
                 Race.NYMPH, Race.FOXFOLK, Race.ARACHNID};
         }
         // Plains, fields and unfamiliar modded biomes are intentionally more
         // cosmopolitan; still favor humanoid expeditions over exotic species.
         return new Race[] {Race.HUMAN, Race.HUMAN, Race.HALFLING,
-            Race.AASIMAR, Race.ORC, Race.ELF, Race.DOGFOLK};
+            Race.HUMAN, Race.ORC, Race.ELF, Race.DOGFOLK};
     }
 
     private static boolean matches(String biome, String... parts) {

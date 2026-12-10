@@ -25,7 +25,7 @@ public final class CyberRaceCommands {
     private static final SuggestionProvider<CommandSourceStack> RACE_SUGGESTIONS =
         (context, builder) -> {
             for (Race race : Race.values()) {
-                builder.suggest(race.id());
+                if (!race.retiredForPlayers()) builder.suggest(race.id());
             }
             return builder.buildFuture();
         };
@@ -200,13 +200,13 @@ public final class CyberRaceCommands {
             case ORC -> "+20% damage below 35% health; V activates War Cry";
             case GOBLIN -> "+0.5 Luck; V activates Treasure Instinct";
             case TIEFLING -> "50% less fire damage; V activates Infernal Surge";
-            case DRAGONBORN -> "V: Level 10 Fire Breath, no mana, 18s cooldown";
+            case DRAGONBORN -> "Retired race";
             case FAIRY -> "Retired race";
             case NYMPH -> "+20% mana, +15% mana regen; V activates Nature's Grace";
             case CATFOLK -> "12% higher jump and 60% less fall damage";
             case DOGFOLK -> "35% less sprint exhaustion; V activates Hunter's Nose";
             case FOXFOLK -> "+20% crouch speed; V activates Quickstep";
-            case AASIMAR -> "celestial spell resistance; V casts no-mana Radiant Bolt";
+            case AASIMAR -> "Retired race";
             case BIRDFOLK -> "Retired race";
             case SLIME -> "gel body, no fall damage, natural bouncing and slime droplets";
             case ARACHNID -> "automatic spider wall climbing; V fires a cobweb projectile";
