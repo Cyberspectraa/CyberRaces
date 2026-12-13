@@ -15,6 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public final class CharacterCreatorScreen extends Screen {
@@ -31,6 +32,7 @@ public final class CharacterCreatorScreen extends Screen {
         new ResourceLocation("minecraft", "textures/gui/options_background.png");
 
     private int raceIndex;
+    private int summaryScroll;
     private int featureStyle;
     private int featureColor = CharacterAppearance.AUTO_COLOR;
     private int earHeight;
@@ -320,21 +322,81 @@ public final class CharacterCreatorScreen extends Screen {
             );
         }
 
-        int summaryY = y + spacing * (l.small ? 4 : 5) + (l.small ? 7 : 14);
-        int maxWidth = Math.max(48, l.leftWidth - (l.small ? 12 : 24));
-        int maxLines = l.small ? 3 : 5;
+        int summaryY = summaryTop(l);
+        int bottom = summaryBottom(l);
+        int lineHeight = this.font.lineHeight + 2;
+        int visibleLines = summaryVisibleLines(l);
+        if (visibleLines == 0) return;
 
-        int line = 0;
-        for (String sentence : raceSummary(race)) {
-            List<FormattedCharSequence> wrapped = this.font.split(Component.literal(sentence), maxWidth);
-            for (FormattedCharSequence seq : wrapped) {
-                if (line >= maxLines) {
-                    return;
+        List<FormattedCharSequence> lines = summaryLines(l);
+        int maxScroll = Math.max(0, lines.size() - visibleLines);
+        summaryScroll = Mth.clamp(summaryScroll, 0, maxScroll);
+        for (int i = 0; i < visibleLines && summaryScroll + i < lines.size(); i++) {
+            graphics.drawString(this.font, lines.get(summaryScroll + i),
+                    x, summaryY + i * lineHeight, 0xD0D0D0, false);
+        }
+
+        // A scroll indicator is only shown when the full description cannot
+        // fit at the player's GUI scale. Reserve its width when wrapping.
+        if (maxScroll > 0) {
+            int trackX = l.left + l.leftWidth - (l.small ? 4 : 8);
+            int trackHeight = bottom - summaryY;
+            int thumb = Math.min(trackHeight, Math.max(4,
+                    trackHeight * visibleLines / lines.size()));
+            int thumbY = summaryY + (trackHeight - thumb) * summaryScroll / maxScroll;
+            graphics.fill(trackX, summaryY, trackX + 2, bottom, 0x70505050);
+            graphics.fill(trackX, thumbY, trackX + 2, thumbY + thumb, 0xFFD0B77E);
+        }
+    }
+
+    private int summaryTop(Layout l) {
+        return l.top + (l.small ? 64 + 11 * 4 + 7 : 88 + 15 * 5 + 14);
+    }
+
+    private int summaryBottom(Layout l) {
+        return l.bottom - (l.small ? 6 : 12);
+    }
+
+    private int summaryVisibleLines(Layout l) {
+        int available = summaryBottom(l) - summaryTop(l);
+        return Math.max(0, (available + 2) / (this.font.lineHeight + 2));
+    }
+
+    private List<FormattedCharSequence> summaryLines(Layout l) {
+        int width = Math.max(1, l.leftWidth - (l.small ? 12 : 24));
+        List<FormattedCharSequence> lines = wrapSummary(width);
+        if (lines.size() > summaryVisibleLines(l)) {
+            lines = wrapSummary(Math.max(1, width - 4));
+        }
+        return lines;
+    }
+
+    private List<FormattedCharSequence> wrapSummary(int width) {
+        List<FormattedCharSequence> lines = new ArrayList<>();
+        for (String sentence : raceSummary(currentRace())) {
+            // Keep an active ability on its own wrapped line rather than
+            // leaving a bare "V:" at the end of a passive description.
+            for (String paragraph : sentence.replace(" V: ", "\nV: ").split("\n")) {
+                if (!paragraph.isBlank()) {
+                    lines.addAll(this.font.split(Component.literal(paragraph), width));
                 }
-                graphics.drawString(this.font, seq, x, summaryY + line * 10, 0xD0D0D0, false);
-                line++;
             }
         }
+        return lines;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double delta) {
+        Layout l = layout();
+        if (mouseX >= l.left && mouseX < l.left + l.leftWidth
+                && mouseY >= summaryTop(l) && mouseY < summaryBottom(l)) {
+            int maxScroll = Math.max(0, summaryLines(l).size() - summaryVisibleLines(l));
+            if (maxScroll > 0 && delta != 0) {
+                summaryScroll = Mth.clamp(summaryScroll + (delta > 0 ? -1 : 1), 0, maxScroll);
+                return true;
+            }
+        }
+        return super.mouseScrolled(mouseX, mouseY, delta);
     }
 
     private void renderFeatureInfo(GuiGraphics graphics, Layout l) {
@@ -478,6 +540,7 @@ public final class CharacterCreatorScreen extends Screen {
     private void changeRace(int direction) {
         if (mirrorMode) return;
         raceIndex = Math.floorMod(raceIndex + direction, STARTING_RACES.length);
+        summaryScroll = 0;
         featureStyle = 0;
         featureColor = currentRace() == Race.DRAGONBORN
                 ? DragonVariant.DEFAULT_COLOR
