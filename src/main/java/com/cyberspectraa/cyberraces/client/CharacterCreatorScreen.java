@@ -770,7 +770,8 @@ public final class CharacterCreatorScreen extends Screen {
             };
             case SLIME -> new String[] {
                 "Bounces after falls and takes no fall damage.",
-                "Higher jumps; sneak to land without bouncing."
+                "Higher jumps; sneak to land without bouncing.",
+                "Immune to zombification."
             };
             case ARACHNID -> new String[] {
                 "Climbs walls; sneak to hold your place.",

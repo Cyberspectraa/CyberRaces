@@ -171,7 +171,8 @@ public final class CyberNpcRaceManager {
         Race race = getRace(entity).orElse(null);
         // Retire former winged races and old Undead wild assignments without
         // touching NPC identity, class, inventory or Cyber Level.
-        boolean migrated = race != null && (race == Race.UNDEAD || race.retiredWingedRace());
+        boolean migrated = race != null && (race == Race.UNDEAD || race.retiredWingedRace()
+                || (race == Race.SLIME && isZombieCyberNpc(entity)));
         if (migrated) {
             race = randomRace(entity);
             CompoundTag persistent = entity.getPersistentData();
@@ -403,14 +404,18 @@ public final class CyberNpcRaceManager {
     private static final String NATURAL_PACK_TAG = "CyberNpcNaturalPack";
 
     private static Race randomRace(LivingEntity entity) {
+        boolean zombie = isZombieCyberNpc(entity);
+        Race[] fallback = java.util.Arrays.stream(Race.wildNpcChoices())
+                .filter(r -> !r.retiredWingedRace() && r != Race.UNDEAD && (!zombie || r != Race.SLIME))
+                .toArray(Race[]::new);
         if (!entity.getPersistentData().getBoolean(NATURAL_SPAWN_TAG)) {
-            Race[] races = Race.wildNpcChoices();
-            return races[entity.getRandom().nextInt(races.length)];
+            return fallback.length == 0 ? Race.HUMAN : fallback[entity.getRandom().nextInt(fallback.length)];
         }
         Race[] habitat = java.util.Arrays.stream(habitatRaces(entity))
-                .filter(r -> !r.retiredWingedRace() && r != Race.UNDEAD)
+                .filter(r -> !r.retiredWingedRace() && r != Race.UNDEAD && (!zombie || r != Race.SLIME))
                 .toArray(Race[]::new);
-        if (habitat.length == 0) habitat = Race.wildNpcChoices();
+        if (habitat.length == 0) habitat = fallback;
+        if (habitat.length == 0) return Race.HUMAN;
         net.minecraft.util.RandomSource random = entity.getRandom();
         if (entity.getPersistentData().hasUUID(NATURAL_PACK_TAG)) {
             java.util.UUID pack = entity.getPersistentData().getUUID(NATURAL_PACK_TAG);

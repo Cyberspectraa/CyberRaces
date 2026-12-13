@@ -58,6 +58,7 @@ public final class UndeadInfectionEvents {
                 || !(event.getSource().getEntity() instanceof Zombie)
                 || event.getAmount() <= 0.0F
                 || !CharacterManager.isCharacterCreated(player)
+                || RaceManager.getBaseRace(player).orElse(null) == Race.SLIME
                 || player.isCreative() || player.isSpectator()
                 || RaceManager.getRace(player).orElse(null) == Race.UNDEAD) {
             return;
@@ -93,6 +94,16 @@ public final class UndeadInfectionEvents {
         if (event.phase != TickEvent.Phase.END
                 || !(event.player instanceof ServerPlayer player)
                 || !CharacterManager.isCharacterCreated(player)) {
+            return;
+        }
+
+        // Slimes cannot carry this curse. Clear any legacy infection or
+        // acquired Undead flag without changing their saved ancestry or class.
+        if (RaceManager.getBaseRace(player).orElse(null) == Race.SLIME) {
+            MobEffect infection = zombification();
+            if (infection != null && player.hasEffect(infection)) player.removeEffect(infection);
+            if (RaceManager.isAcquiredUndead(player)) RaceManager.setAcquiredUndead(player, false);
+            else if (RaceManager.undeadCureRemaining(player) > 0) RaceManager.setUndeadCureRemaining(player, 0);
             return;
         }
 
@@ -205,7 +216,8 @@ public final class UndeadInfectionEvents {
     }
 
     private static void transform(ServerPlayer player) {
-        if (RaceManager.getRace(player).orElse(null) == Race.UNDEAD
+        if (RaceManager.getBaseRace(player).orElse(null) == Race.SLIME
+                || RaceManager.getRace(player).orElse(null) == Race.UNDEAD
                 || RaceManager.getBaseRace(player).isEmpty()) return;
 
         RaceManager.setAcquiredUndead(player, true);

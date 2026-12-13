@@ -57,6 +57,7 @@ public final class RaceManager {
         if (player == null || getBaseRace(player).filter(r -> r != Race.UNDEAD).isEmpty()) {
             return;
         }
+        if (active && getBaseRace(player).orElse(null) == Race.SLIME) return;
         CompoundTag root = player.getPersistentData().getCompound(ROOT_KEY);
         if (active) root.putBoolean(UNDEAD_AFFLICTION_KEY, true);
         else {
