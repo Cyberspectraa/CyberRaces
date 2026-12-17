@@ -35,11 +35,11 @@ public final class BodySkinColorScreen extends Screen {
         int targetColor,
         int tolerance
     ) {
-        super(Component.literal("Race Skin Colour"));
+        super(Component.literal(race == Race.ARACHNID ? "Spider Skin" : "Race Skin Colour"));
         this.parent = parent;
         this.race = race;
         this.sourceColor = sourceColor;
-        this.targetColor = targetColor == CharacterAppearance.AUTO_COLOR
+        this.targetColor = race == Race.ARACHNID || targetColor == CharacterAppearance.AUTO_COLOR
             ? RaceSkinOverlayManager.defaultTarget(race)
             : targetColor;
         this.tolerance = tolerance;
@@ -51,6 +51,7 @@ public final class BodySkinColorScreen extends Screen {
     protected void init() {
         Layout l = layout();
 
+        if (race != Race.ARACHNID) {
         this.addRenderableWidget(new ColorSlider(
             l.controlsX, l.top + 66, l.controlsWidth, 18, "Hue", hue,
             value -> {
@@ -75,9 +76,11 @@ public final class BodySkinColorScreen extends Screen {
             }
         ));
 
+        }
+
         this.addRenderableWidget(new ToleranceSlider(
             l.controlsX,
-            l.top + 136,
+            l.top + (race == Race.ARACHNID ? 112 : 136),
             l.controlsWidth,
             18,
             tolerance,
@@ -166,13 +169,17 @@ public final class BodySkinColorScreen extends Screen {
 
         graphics.drawString(
             this.font,
-            "2. Pick the new racial colour",
+            race == Race.ARACHNID ? "2. Adjust match range" : "2. Pick the new racial colour",
             l.controlsX,
             l.top + 50,
             0xE6D39A,
             false
         );
 
+        if (race == Race.ARACHNID) {
+            graphics.drawWordWrap(font, Component.literal("Uses Minecraft's spider texture. Only matching skin pixels change."),
+                    l.controlsX, l.top + 68, l.controlsWidth, 0xD0D0D0);
+        } else {
         graphics.fill(
             l.controlsX + l.controlsWidth - 34,
             l.top + 37,
@@ -180,6 +187,7 @@ public final class BodySkinColorScreen extends Screen {
             l.top + 53,
             0xFF000000 | (targetColor & 0xFFFFFF)
         );
+        }
 
         if (sourceColor == CharacterAppearance.AUTO_COLOR) {
             graphics.drawCenteredString(

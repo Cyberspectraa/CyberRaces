@@ -608,9 +608,11 @@ public final class CharacterCreatorScreen extends Screen {
             bodyColourButton.active = supportsBodyColour;
             bodyColourButton.visible = supportsBodyColour;
             bodyColourButton.setMessage(Component.literal(
-                bodySourceColor == CharacterAppearance.AUTO_COLOR
-                    ? "Body Colour..."
-                    : "Body: " + String.format("#%06X", bodyTargetColor & 0xFFFFFF)
+                race == Race.ARACHNID
+                    ? (bodySourceColor == CharacterAppearance.AUTO_COLOR ? "Spider Skin..." : "Spider Skin: On")
+                    : bodySourceColor == CharacterAppearance.AUTO_COLOR
+                        ? "Body Colour..."
+                        : "Body: " + String.format("#%06X", bodyTargetColor & 0xFFFFFF)
             ));
         }
     }
@@ -700,7 +702,7 @@ public final class CharacterCreatorScreen extends Screen {
             case AASIMAR -> "Celestial features. Not a starting race.";
             case BIRDFOLK -> "Feathered wings in your chosen colour.";
             case SLIME -> "Choose your gel colour and type. Abilities stay the same.";
-            case ARACHNID -> "Spider-like movement. Use Body Colour to give your skin a dark spider texture.";
+            case ARACHNID -> "Spider-like movement. Use Spider Skin to apply the original Minecraft spider pattern.";
             case UNDEAD -> "Undead form gained through infection.";
         };
     }

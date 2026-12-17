@@ -52,7 +52,7 @@ public final class RaceSkinOverlayManager {
             appearance.bodyTolerance(),
             undead ? "acquired_undead"
                 : darkElf ? "dark_elf"
-                : (race == Race.SLIME ? evolutionId + "#slime:" + appearance.featureStyle() : race == Race.ARACHNID ? "arachnid" : "")
+                : (race == Race.SLIME ? evolutionId + "#slime:" + appearance.featureStyle() : race == Race.ARACHNID ? "arachnid:" + player.getModelName() : "")
         );
 
         CacheEntry existing = CACHE.get(player.getUUID());
@@ -264,7 +264,7 @@ public final class RaceSkinOverlayManager {
     public static int defaultTarget(Race race) {
         return switch (race) {
             case GOBLIN -> 0x6E9347;
-            case ARACHNID -> 0x51443C;
+            case ARACHNID -> 0x433A32; // fallback only; the native pattern supplies its own RGB
             case ORC -> 0x6B9552;
             case DRAGONBORN -> FeatureColourPalette.defaultRgb(Race.DRAGONBORN);
             case NYMPH -> 0x83B898;
@@ -465,7 +465,7 @@ public final class RaceSkinOverlayManager {
                 source.downloadTexture(0, false);
 
                 NativeImage recoloured = new NativeImage(64, 64, true);
-                buildRecolouredSkin(source, recoloured, appearance, spiderTexture ? spiderShading() : null);
+                buildRecolouredSkin(source, recoloured, appearance, spiderTexture ? spiderPattern("slim".equals(player.getModelName())) : null);
 
                 DynamicTexture dynamicTexture =
                     new DynamicTexture(recoloured);
@@ -514,7 +514,7 @@ public final class RaceSkinOverlayManager {
                 source.downloadTexture(0, false);
 
                 NativeImage overlay = new NativeImage(64, 64, true);
-                buildRecolouredOverlay(source, overlay, appearance, spiderTexture ? spiderShading() : null);
+                buildRecolouredOverlay(source, overlay, appearance, spiderTexture ? spiderPattern(false) : null);
 
                 DynamicTexture dynamicTexture =
                     new DynamicTexture(overlay);
@@ -547,7 +547,7 @@ public final class RaceSkinOverlayManager {
         NativeImage source,
         NativeImage result,
         CharacterAppearance appearance,
-        double[] textureShade
+        int[] texturePattern
     ) {
         int selected = appearance.bodySourceColor();
         int target = appearance.bodyTargetColor();
@@ -605,7 +605,12 @@ public final class RaceSkinOverlayManager {
                     Math.min(1.72D, shade)
                 );
 
-                if (textureShade != null) shade *= textureShade[(y % 12) * 10 + (x % 10)];
+                if (texturePattern != null) {
+                    // Preserve the original skin's transparency. Use the
+                    // spider's actual pixel RGB, not a tinted luminance map.
+                    result.setPixelRGBA(x, y, (alpha << 24) | texturePattern[y * 64 + x]);
+                    continue;
+                }
 
                 int newR =
                     clamp((int) Math.round(targetR * shade));
@@ -631,7 +636,7 @@ public final class RaceSkinOverlayManager {
         NativeImage source,
         NativeImage result,
         CharacterAppearance appearance,
-        double[] textureShade
+        int[] texturePattern
     ) {
         int selected = appearance.bodySourceColor();
         int target = appearance.bodyTargetColor();
@@ -691,7 +696,12 @@ public final class RaceSkinOverlayManager {
                     Math.min(1.72D, shade)
                 );
 
-                if (textureShade != null) shade *= textureShade[(y % 12) * 10 + (x % 10)];
+                if (texturePattern != null) {
+                    // Preserve the original skin's transparency. Use the
+                    // spider's actual pixel RGB, not a tinted luminance map.
+                    result.setPixelRGBA(x, y, (alpha << 24) | texturePattern[y * 64 + x]);
+                    continue;
+                }
 
                 int newR =
                     clamp((int) Math.round(targetR * shade));
@@ -709,11 +719,14 @@ public final class RaceSkinOverlayManager {
         }
     }
 
-    /** Sample the vanilla spider abdomen's top UV face (10x12),
-     * retaining the player's original shading and user-selected colour.
-     * Only pixels passing the existing body-colour tolerance receive it.
-     * A missing/custom incompatible texture falls back to ordinary recolouring. */
-    private static double[] spiderShading() {
+    /**
+     * Remap genuine vanilla spider abdomen texels to the six UV faces of
+     * each player cuboid. No copied texture is bundled in the mod: the
+     * resource is read from the running game's resource manager. The
+     * original eye, hair and clothing pixels are kept by the existing
+     * body-colour mask, not overwritten by a whole-skin replacement.
+     */
+    private static int[] spiderPattern(boolean slim) {
         ResourceLocation texture = new ResourceLocation("minecraft", "textures/entity/spider/spider.png");
         try {
             var resource = Minecraft.getInstance().getResourceManager().getResource(texture);
@@ -721,22 +734,59 @@ public final class RaceSkinOverlayManager {
             try (var input = resource.get().open(); NativeImage spider = NativeImage.read(input)) {
                 int scale = spider.getWidth() / 64;
                 if (scale < 1 || spider.getWidth() != 64 * scale || spider.getHeight() != 32 * scale) return null;
-                double[] values = new double[120];
-                double sum = 0;
-                for (int y = 0; y < 12; y++) for (int x = 0; x < 10; x++) {
-                    int sx = (12 + x) * scale, sy = (12 + y) * scale;
-                    double value = luminance(spider.getRedOrLuminance(sx,sy) & 255,
-                            spider.getGreenOrLuminance(sx,sy) & 255, spider.getBlueOrLuminance(sx,sy) & 255);
-                    values[y * 10 + x] = value;
-                    sum += value;
+                int[] pattern = new int[64 * 64];
+                // Default for unused UV spaces or custom model pixels.
+                for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) {
+                    pattern[y * 64 + x] = spiderRgb(spider, scale, 12 + x % 10, 12 + y % 12);
                 }
-                double average = Math.max(1D, sum / values.length);
-                for (int i = 0; i < values.length; i++) {
-                    values[i] = Math.max(0.72D, Math.min(1.28D, 1D + (values[i] / average - 1D) * 0.40D));
-                }
-                return values;
+                int arm = slim ? 3 : 4;
+                // Head and hat, torso and jacket, both arms/sleeves and legs/trousers.
+                spiderCuboid(pattern, spider, scale, 0, 0, 8, 8, 8);
+                spiderCuboid(pattern, spider, scale, 32, 0, 8, 8, 8);
+                spiderCuboid(pattern, spider, scale, 16, 16, 8, 12, 4);
+                spiderCuboid(pattern, spider, scale, 16, 32, 8, 12, 4);
+                spiderCuboid(pattern, spider, scale, 40, 16, arm, 12, 4);
+                spiderCuboid(pattern, spider, scale, 40, 32, arm, 12, 4);
+                spiderCuboid(pattern, spider, scale, 32, 48, arm, 12, 4);
+                spiderCuboid(pattern, spider, scale, 48, 48, arm, 12, 4);
+                spiderCuboid(pattern, spider, scale, 0, 16, 4, 12, 4);
+                spiderCuboid(pattern, spider, scale, 0, 32, 4, 12, 4);
+                spiderCuboid(pattern, spider, scale, 16, 48, 4, 12, 4);
+                spiderCuboid(pattern, spider, scale, 0, 48, 4, 12, 4);
+                return pattern;
             }
         } catch (java.io.IOException | RuntimeException ex) { return null; }
+    }
+
+    private static int spiderRgb(NativeImage image, int scale, int x, int y) {
+        int sx = x * scale, sy = y * scale;
+        // An unusual resource pack may have transparent pixels here.
+        if ((image.getLuminanceOrAlpha(sx, sy) & 255) < 16) return abgr(0, 67, 58, 50);
+        return image.getPixelRGBA(sx, sy) & 0xFFFFFF;
+    }
+
+    private static void spiderCuboid(int[] out, NativeImage spider, int scale,
+            int u, int v, int w, int h, int d) {
+        // Vanilla spider abdomen: top (12,12,10,12), underside (22,12,10,12),
+        // sides (0,24,12,8) / (22,24,12,8), end faces (12/34,24,10,8).
+        spiderFace(out, spider, scale, u+d, v, w, d, 12, 12, 10, 12);
+        spiderFace(out, spider, scale, u+d+w, v, w, d, 22, 12, 10, 12);
+        spiderFace(out, spider, scale, u, v+d, d, h, 0, 24, 12, 8);
+        // Broad dorsal pattern on the humanoid's front and back, retaining
+        // the recognizable mottled spider pixels at native skin resolution.
+        spiderFace(out, spider, scale, u+d, v+d, w, h, 12, 12, 10, 12);
+        spiderFace(out, spider, scale, u+d+w, v+d, d, h, 22, 24, 12, 8);
+        spiderFace(out, spider, scale, u+2*d+w, v+d, w, h, 12, 12, 10, 12);
+    }
+
+    private static void spiderFace(int[] out, NativeImage spider, int scale,
+            int u, int v, int w, int h, int su, int sv, int sw, int sh) {
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) {
+            // Keep individual source pixels sharp; never smooth or average.
+            int sx = su + Math.min(sw - 1, (2*x+1)*sw/(2*w));
+            int sy = sv + Math.min(sh - 1, (2*y+1)*sh/(2*h));
+            out[(v+y)*64+u+x] = spiderRgb(spider, scale, sx, sy);
+        }
     }
 
     private static double luminance(
