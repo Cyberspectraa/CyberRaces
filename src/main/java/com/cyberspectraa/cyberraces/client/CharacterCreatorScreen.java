@@ -241,7 +241,7 @@ public final class CharacterCreatorScreen extends Screen {
             gender = values[(gender.ordinal()+1)%values.length];
             refreshLabels();
         }).bounds(l.right+pad,l.bottom-buttonHeight-6,Math.max(60,l.rightWidth-pad*2),buttonHeight)
-                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Gender: cosmetic only. Click to change."))).build());
+                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Gender: cosmetic only. Female uses a subtle torso profile when chest equipment is absent. Click to change."))).build());
 
         refreshLabels();
     }

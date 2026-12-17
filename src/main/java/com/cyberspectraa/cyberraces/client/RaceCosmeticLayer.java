@@ -10,6 +10,9 @@ import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.PlayerModelPart;
+import net.minecraftforge.fml.ModList;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -27,6 +30,8 @@ public final class RaceCosmeticLayer<T extends LivingEntity, M extends HumanoidM
     private static final ResourceLocation DRAGON_TEXTURE =
         new ResourceLocation(CyberRaces.MOD_ID, "textures/entity/dragon.png");
 
+    private static final boolean EXTERNAL_GENDER_MODEL = ModList.get().isLoaded("female_gender_mod")
+            || ModList.get().isLoaded("wildfire_gender");
     private final ModelPart skinRoot;
     private final ModelPart hardRoot;
     private final ModelPart catRoot;
@@ -68,6 +73,7 @@ public final class RaceCosmeticLayer<T extends LivingEntity, M extends HumanoidM
                 : ClientCharacterState.resolve(entity.getUUID());
 
         resolved.ifPresent(visual -> {
+            renderGenderProfile(poseStack, buffer, packedLight, entity, visual.appearance());
             renderNpcBodyRecolour(
                 poseStack,
                 buffer,
@@ -96,6 +102,32 @@ public final class RaceCosmeticLayer<T extends LivingEntity, M extends HumanoidM
                 visual.evolutionId()
             );
         });
+    }
+
+    private void renderGenderProfile(PoseStack stack, MultiBufferSource buffer,
+            int light, T entity, CharacterAppearance appearance) {
+        if (!(entity instanceof AbstractClientPlayer player)
+                || appearance.gender() != CharacterAppearance.Gender.FEMALE
+                || EXTERNAL_GENDER_MODEL || entity.isInvisible()
+                || !getParentModel().body.visible
+                || !entity.getItemBySlot(EquipmentSlot.CHEST).isEmpty()) return;
+
+        // Follow the actual animated torso. Hide beneath chest equipment
+        // instead of clipping through arbitrary vanilla/modded armour.
+        stack.pushPose();
+        try {
+            getParentModel().body.translateAndRotate(stack);
+            ResourceLocation skin = getTextureLocation(entity);
+            VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(skin));
+            skinRoot.getChild("feminine_torso").render(stack, consumer, light,
+                    OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
+            if (player.isModelPartShown(PlayerModelPart.JACKET)) {
+                skinRoot.getChild("feminine_torso_jacket").render(stack, consumer, light,
+                        OverlayTexture.NO_OVERLAY, 1F, 1F, 1F, 1F);
+            }
+        } finally {
+            stack.popPose();
+        }
     }
 
     private void renderNpcBodyRecolour(
