@@ -31,8 +31,6 @@ public final class CharacterCreatorScreen extends Screen {
     private static final ResourceLocation BACKGROUND =
         new ResourceLocation("minecraft", "textures/gui/options_background.png");
 
-    private CharacterAppearance.Gender gender = CharacterAppearance.Gender.UNSPECIFIED;
-    private Button genderButton;
     private int raceIndex;
     private int summaryScroll;
     private int featureStyle;
@@ -78,7 +76,6 @@ public final class CharacterCreatorScreen extends Screen {
         bodySourceColor = saved.bodySourceColor();
         bodyTargetColor = saved.bodyTargetColor();
         bodyTolerance = saved.bodyTolerance();
-        gender = saved.gender();
     }
 
     @Override
@@ -236,13 +233,6 @@ public final class CharacterCreatorScreen extends Screen {
                 .build()
         );
 
-        genderButton = addRenderableWidget(Button.builder(Component.literal(gender.label()), button -> {
-            var values = CharacterAppearance.Gender.values();
-            gender = values[(gender.ordinal()+1)%values.length];
-            refreshLabels();
-        }).bounds(l.right+pad,l.bottom-buttonHeight-6,Math.max(60,l.rightWidth-pad*2),buttonHeight)
-                .tooltip(net.minecraft.client.gui.components.Tooltip.create(Component.literal("Gender: cosmetic only. Female uses a subtle torso profile when chest equipment is absent. Click to change."))).build());
-
         refreshLabels();
     }
 
@@ -302,7 +292,6 @@ public final class CharacterCreatorScreen extends Screen {
         }
 
         renderRaceInfo(graphics, l);
-        graphics.drawString(font,"Gender",l.right+sidePad,l.bottom-(l.small?36:38),0xE6D39A,false);
         renderFeatureInfo(graphics, l);
         renderPlayerPreview(graphics, l, mouseX, mouseY);
 
@@ -425,10 +414,10 @@ public final class CharacterCreatorScreen extends Screen {
             y,
             maxWidth,
             0xD0D0D0,
-            Math.max(0, Math.min(l.small ? 4 : 5, (l.bottom-(l.small?40:42)-y)/11))
+            l.small ? 4 : 5
         );
 
-        if (!l.small && !mirrorTusks && l.top+202+44 < l.bottom-42) {
+        if (!l.small && !mirrorTusks) {
             drawWrapped(
                 graphics,
                 BeastVariantTextures.isBeastfolk(currentRace())
@@ -571,7 +560,6 @@ public final class CharacterCreatorScreen extends Screen {
         Race race = currentRace();
         pushPreviewState();
 
-        if (genderButton != null) genderButton.setMessage(Component.literal(gender.label()));
         if (raceButton != null) {
             raceButton.setMessage(Component.literal(race.displayName()));
         }
@@ -712,7 +700,7 @@ public final class CharacterCreatorScreen extends Screen {
             case AASIMAR -> "Celestial features. Not a starting race.";
             case BIRDFOLK -> "Feathered wings in your chosen colour.";
             case SLIME -> "Choose your gel colour and type. Abilities stay the same.";
-            case ARACHNID -> "Spider-like movement without extra limbs.";
+            case ARACHNID -> "Spider-like movement. Use Body Colour to give your skin a dark spider texture.";
             case UNDEAD -> "Undead form gained through infection.";
         };
     }
@@ -809,8 +797,7 @@ public final class CharacterCreatorScreen extends Screen {
             earTilt,
             bodySourceColor,
             bodyTargetColor,
-            bodyTolerance,
-            gender
+            bodyTolerance
         );
     }
 
@@ -866,8 +853,7 @@ public final class CharacterCreatorScreen extends Screen {
                 appearance.earTilt(),
                 appearance.bodySourceColor(),
                 appearance.bodyTargetColor(),
-                appearance.bodyTolerance(),
-                appearance.gender().name()
+                appearance.bodyTolerance()
             )
         );
     }

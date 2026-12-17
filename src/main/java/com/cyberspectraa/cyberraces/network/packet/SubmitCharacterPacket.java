@@ -18,8 +18,7 @@ public record SubmitCharacterPacket(
     int earTilt,
     int bodySourceColor,
     int bodyTargetColor,
-    int bodyTolerance,
-    String gender
+    int bodyTolerance
 ) {
     public static void encode(SubmitCharacterPacket packet, FriendlyByteBuf buffer) {
         buffer.writeUtf(packet.raceId, 32);
@@ -31,7 +30,6 @@ public record SubmitCharacterPacket(
         buffer.writeInt(packet.bodySourceColor);
         buffer.writeInt(packet.bodyTargetColor);
         buffer.writeVarInt(packet.bodyTolerance);
-        buffer.writeUtf(packet.gender,24);
     }
 
     public static SubmitCharacterPacket decode(FriendlyByteBuf buffer) {
@@ -44,8 +42,7 @@ public record SubmitCharacterPacket(
             buffer.readInt(),
             buffer.readInt(),
             buffer.readInt(),
-            buffer.readVarInt(),
-            buffer.readUtf(24)
+            buffer.readVarInt()
         );
     }
 
@@ -72,8 +69,7 @@ public record SubmitCharacterPacket(
                     packet.earTilt,
                     packet.bodySourceColor,
                     packet.bodyTargetColor,
-                    packet.bodyTolerance,
-                    CharacterAppearance.Gender.parse(packet.gender)
+                    packet.bodyTolerance
                 )
             )
         );

@@ -4,7 +4,6 @@ import com.cyberspectraa.cyberraces.CyberRaces;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
@@ -23,8 +22,6 @@ public final class RaceCosmeticModels {
     public static LayerDefinition createSkinLayer() {
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
-
-        addFeminineTorso(root);
 
         addEarPair(root, "elf_short", 2.4F, 1.8F, 1.8F, -0.08F, -0.12F);
         addEarPair(root, "elf_long", 3.3F, 2.4F, 1.7F, -0.12F, -0.18F);
@@ -59,23 +56,6 @@ public final class RaceCosmeticModels {
         addTopEarPair(root, "fox_swept", 2.20F, 2.70F, 1.15F, 1.95F, 2.50F, 0.28F);
 
         return LayerDefinition.create(mesh, 64, 64);
-    }
-
-    /**
-     * Original low-poly torso profile. Uses the wearer's vanilla torso UVs
-     * and jacket UVs, not any texture or model from another mod.
-     */
-    private static void addFeminineTorso(PartDefinition root) {
-        root.addOrReplaceChild("feminine_torso",
-                CubeListBuilder.create()
-                        .texOffs(18, 19).addBox(-3.5F, 0F, -1.5F, 3F, 3F, 2F)
-                        .texOffs(22, 19).addBox(0.5F, 0F, -1.5F, 3F, 3F, 2F),
-                PartPose.offsetAndRotation(0F, 2F, -2F, 0.18F, 0F, 0F));
-        root.addOrReplaceChild("feminine_torso_jacket",
-                CubeListBuilder.create()
-                        .texOffs(18, 35).addBox(-3.5F, 0F, -1.5F, 3F, 3F, 2F, new CubeDeformation(0.20F))
-                        .texOffs(22, 35).addBox(0.5F, 0F, -1.5F, 3F, 3F, 2F, new CubeDeformation(0.20F)),
-                PartPose.offsetAndRotation(0F, 2F, -2F, 0.18F, 0F, 0F));
     }
 
     public static LayerDefinition createHardLayer() {

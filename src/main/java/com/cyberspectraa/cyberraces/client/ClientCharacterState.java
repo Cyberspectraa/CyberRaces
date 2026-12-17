@@ -35,11 +35,6 @@ public final class ClientCharacterState {
         int bodyTargetColor,
         int bodyTolerance
     ) {
-        apply(playerId,created,raceId,undead,evolutionId,featureStyle,featureColor,earHeight,earSpread,earTilt,bodySourceColor,bodyTargetColor,bodyTolerance,CharacterAppearance.Gender.UNSPECIFIED);
-    }
-
-    public static void apply(UUID playerId,boolean created,String raceId,boolean undead,String evolutionId,
-            int featureStyle,int featureColor,int earHeight,int earSpread,int earTilt,int bodySourceColor,int bodyTargetColor,int bodyTolerance,CharacterAppearance.Gender gender) {
         if (!created) {
             CHARACTERS.remove(playerId);
             RaceSkinOverlayManager.invalidate(playerId);
@@ -55,8 +50,7 @@ public final class ClientCharacterState {
                 earTilt,
                 bodySourceColor,
                 bodyTargetColor,
-                bodyTolerance,
-                gender
+                bodyTolerance
             );
 
             VisualCharacter previous = CHARACTERS.put(
