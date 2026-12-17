@@ -10,7 +10,8 @@ public record CharacterAppearance(
     int earTilt,
     int bodySourceColor,
     int bodyTargetColor,
-    int bodyTolerance
+    int bodyTolerance,
+    Gender gender
 ) {
     public static final int FEATURE_STYLE_COUNT = 64;
     public static final int AUTO_COLOR = -1;
@@ -20,7 +21,21 @@ public record CharacterAppearance(
     public static final int BODY_TOLERANCE_MAX = 60;
     public static final int BODY_TOLERANCE_DEFAULT = 22;
 
+    public enum Gender {
+        UNSPECIFIED("Unspecified"), MALE("Male"), FEMALE("Female"), NON_BINARY("Non-binary");
+        private final String label;
+        Gender(String label) { this.label=label; }
+        public String label(){return label;}
+        public static Gender parse(String s){try{return valueOf(s);}catch(IllegalArgumentException | NullPointerException ex){return UNSPECIFIED;}}
+    }
+
+    public CharacterAppearance(int featureStyle,int featureColor,int earHeight,int earSpread,int earTilt,
+            int bodySourceColor,int bodyTargetColor,int bodyTolerance) {
+        this(featureStyle,featureColor,earHeight,earSpread,earTilt,bodySourceColor,bodyTargetColor,bodyTolerance,Gender.UNSPECIFIED);
+    }
+
     public CharacterAppearance {
+        if (gender == null) gender = Gender.UNSPECIFIED;
         featureStyle = clamp(featureStyle, 0, FEATURE_STYLE_COUNT - 1);
         featureColor = normalizeColor(featureColor);
         earHeight = clamp(earHeight, EAR_MIN, EAR_MAX);
@@ -54,6 +69,7 @@ public record CharacterAppearance(
         tag.putInt("BodySourceRgb", bodySourceColor);
         tag.putInt("BodyTargetRgb", bodyTargetColor);
         tag.putInt("BodyTolerance", bodyTolerance);
+        tag.putString("Gender",gender.name());
         return tag;
     }
 
@@ -82,7 +98,8 @@ public record CharacterAppearance(
             tag.getInt("EarTilt"),
             bodySourceRgb,
             bodyTargetRgb,
-            bodyTolerance
+            bodyTolerance,
+            Gender.parse(tag.getString("Gender"))
         );
     }
 

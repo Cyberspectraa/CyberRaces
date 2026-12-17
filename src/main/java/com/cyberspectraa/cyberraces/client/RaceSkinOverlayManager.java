@@ -39,7 +39,8 @@ public final class RaceSkinOverlayManager {
         // select a source pixel and target colour as with Goblin.
         boolean darkElf = race == Race.ELF
                 && "dark_elf".equals(evolutionId);
-        if (!undead && !darkElf && (!supports(race)
+        boolean arachnid = race == Race.ARACHNID;
+        if (!arachnid && !undead && !darkElf && (!supports(race)
                 || (race != Race.SLIME && !appearance.hasBodyRecolour()))) {
             invalidate(player.getUUID());
             return originalSkin;
@@ -50,9 +51,9 @@ public final class RaceSkinOverlayManager {
             appearance.bodySourceColor(),
             appearance.bodyTargetColor(),
             appearance.bodyTolerance(),
-            undead ? "acquired_undead"
+            undead ? (arachnid ? "acquired_undead_arachnid" : "acquired_undead")
                 : darkElf ? "dark_elf"
-                : (race == Race.SLIME ? evolutionId + "#slime:" + appearance.featureStyle() : "")
+                : (race == Race.SLIME ? evolutionId + "#slime:" + appearance.featureStyle() : arachnid ? "arachnid" : "")
         );
 
         CacheEntry existing = CACHE.get(player.getUUID());
@@ -64,12 +65,13 @@ public final class RaceSkinOverlayManager {
 
         ResourceLocation generated = undead
             ? generateBodyTone(player.getUUID(), originalSkin, appearance,
-                    0x668B52, "undead")
+                    0x668B52, arachnid ? "undead_arachnid" : "undead")
             : darkElf
                 ? generateBodyTone(player.getUUID(), originalSkin, appearance,
                     0x6A588A, "dark_elf")
             : race == Race.SLIME
                 ? generateSlime(player.getUUID(), originalSkin, evolutionId, appearance.featureStyle(), false)
+                : arachnid ? generateArachnid(player, originalSkin)
                 : generate(player, originalSkin, appearance);
 
         if (generated != null) {
@@ -402,6 +404,7 @@ public final class RaceSkinOverlayManager {
                     }
                 }
 
+                if ("undead_arachnid".equals(label)) paintArachnid(output);
                 DynamicTexture dynamic = new DynamicTexture(output);
                 ResourceLocation key = minecraft.getTextureManager().register(
                         "cyberraces_skin_tone_" + label + "_"
@@ -413,6 +416,45 @@ public final class RaceSkinOverlayManager {
         } catch (RuntimeException exception) {
             return null;
         }
+    }
+
+    /** Hand-placed vanilla skin UV pixels: four small red eyes and two dark mandibles.
+     * No skin replacement art, no new model, no tint of clothing. */
+    private static void paintArachnid(NativeImage skin) {
+        int outline = abgr(255,44,26,35);
+        int eye = abgr(255,157,36,42);
+        int shine = abgr(255,233,88,70);
+        for (int x : new int[]{9,13}) {
+            mark(skin,x,9,outline); mark(skin,x+1,9,eye);
+            mark(skin,x,10,eye); mark(skin,x+1,10,shine);
+        }
+        mark(skin,8,11,eye); mark(skin,15,11,eye);
+        mark(skin,9,14,outline); mark(skin,9,15,outline);
+        mark(skin,10,15,abgr(255,103,72,67));
+        mark(skin,14,14,outline); mark(skin,14,15,outline);
+        mark(skin,13,15,abgr(255,103,72,67));
+    }
+    private static void mark(NativeImage image,int x,int y,int colour) {
+        image.setPixelRGBA(x,y,colour);
+        // Keep the marks visible where the original hat layer covers them.
+        if ((image.getLuminanceOrAlpha(x+32,y)&255)>0)
+            image.setPixelRGBA(x+32,y,colour);
+    }
+    private static ResourceLocation generateArachnid(AbstractClientPlayer player,ResourceLocation original) {
+        Minecraft mc=Minecraft.getInstance();
+        try {
+            mc.getTextureManager().getTexture(original).bind();
+            try (NativeImage source=new NativeImage(64,64,false)) {
+                source.downloadTexture(0,false);
+                NativeImage result=new NativeImage(64,64,true);
+                for(int y=0;y<64;y++) for(int x=0;x<64;x++) result.setPixelRGBA(x,y,source.getPixelRGBA(x,y));
+                paintArachnid(result);
+                DynamicTexture tex=new DynamicTexture(result);
+                ResourceLocation key=mc.getTextureManager().register("cyberraces_arachnid_"+player.getUUID().toString().replace("-",""),tex);
+                tex.upload();
+                return key;
+            }
+        } catch(RuntimeException ex){return null;}
     }
 
     private static int lowerFaceSkinColor(NativeImage image) {

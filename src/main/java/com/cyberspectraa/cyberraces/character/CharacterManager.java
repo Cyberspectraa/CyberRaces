@@ -93,7 +93,7 @@ public final class CharacterManager {
                     appearance.featureColor(),
                     appearance.earHeight(), appearance.earSpread(),
                     appearance.earTilt(), appearance.bodySourceColor(),
-                    appearance.bodyTargetColor(), appearance.bodyTolerance());
+                    appearance.bodyTargetColor(), appearance.bodyTolerance(), appearance.gender());
         }
         saveAppearance(player, chosen);
         RaceManager.reapply(player);

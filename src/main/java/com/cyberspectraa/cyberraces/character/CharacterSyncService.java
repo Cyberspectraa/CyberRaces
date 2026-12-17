@@ -53,7 +53,8 @@ public final class CharacterSyncService {
             appearance.earTilt(),
             appearance.bodySourceColor(),
             appearance.bodyTargetColor(),
-            appearance.bodyTolerance()
+            appearance.bodyTolerance(),
+            appearance.gender().name()
         );
     }
 }

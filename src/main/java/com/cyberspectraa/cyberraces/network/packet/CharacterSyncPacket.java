@@ -20,7 +20,8 @@ public record CharacterSyncPacket(
     int earTilt,
     int bodySourceColor,
     int bodyTargetColor,
-    int bodyTolerance
+    int bodyTolerance,
+    String gender
 ) {
     public static void encode(CharacterSyncPacket packet, FriendlyByteBuf buffer) {
         buffer.writeUUID(packet.playerId);
@@ -36,6 +37,7 @@ public record CharacterSyncPacket(
         buffer.writeInt(packet.bodySourceColor);
         buffer.writeInt(packet.bodyTargetColor);
         buffer.writeVarInt(packet.bodyTolerance);
+        buffer.writeUtf(packet.gender,24);
     }
 
     public static CharacterSyncPacket decode(FriendlyByteBuf buffer) {
@@ -52,7 +54,8 @@ public record CharacterSyncPacket(
             buffer.readInt(),
             buffer.readInt(),
             buffer.readInt(),
-            buffer.readVarInt()
+            buffer.readVarInt(),
+            buffer.readUtf(24)
         );
     }
 
@@ -74,7 +77,8 @@ public record CharacterSyncPacket(
             packet.earTilt,
             packet.bodySourceColor,
             packet.bodyTargetColor,
-            packet.bodyTolerance
+            packet.bodyTolerance,
+            com.cyberspectraa.cyberraces.character.CharacterAppearance.Gender.parse(packet.gender)
         );
         context.setPacketHandled(true);
     }
